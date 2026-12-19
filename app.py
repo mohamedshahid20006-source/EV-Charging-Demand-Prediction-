@@ -10,7 +10,17 @@ st.set_page_config(
 )
 
 BASE_DIR = Path(__file__).resolve().parent
-MODEL_PATH = BASE_DIR / "ev_demand_model.pkl"
+MODEL_PATH = BASE_DIR / "models" / "ev_demand_model.pkl"
+
+
+@st.cache_resource
+def load_model():
+    if not MODEL_PATH.exists():
+        raise FileNotFoundError(
+            f"Model file not found: {MODEL_PATH}"
+        )
+    return joblib.load(MODEL_PATH)
+
 
 st.title("⚡ EV Charging Demand Prediction")
 st.subheader("Electric Vehicle Charging Demand Prediction System")
@@ -18,7 +28,6 @@ st.subheader("Electric Vehicle Charging Demand Prediction System")
 st.write("Predict EV charging demand using Machine Learning.")
 
 st.divider()
-
 st.header("Enter Charging Details")
 
 col1, col2 = st.columns(2)
@@ -48,15 +57,22 @@ with col2:
 
     day = st.selectbox(
         "Day",
-        ["Monday", "Tuesday", "Wednesday", "Thursday",
-         "Friday", "Saturday", "Sunday"]
+        [
+            "Monday", "Tuesday", "Wednesday",
+            "Thursday", "Friday", "Saturday", "Sunday"
+        ]
     )
 
     month = st.selectbox("Month", list(range(1, 13)))
 
 if st.button("Predict Charging Demand"):
     try:
-        model = joblib.load(MODEL_PATH)
+        model = load_model()
+
+        days = [
+            "Monday", "Tuesday", "Wednesday",
+            "Thursday", "Friday", "Saturday", "Sunday"
+        ]
 
         input_data = pd.DataFrame([{
             "ChargerCompany": company,
@@ -64,10 +80,7 @@ if st.button("Predict Charging Demand"):
             "ChargerType": charger_type,
             "Duration": duration,
             "Hour": hour,
-            "DayOfWeek": [
-                "Monday", "Tuesday", "Wednesday",
-                "Thursday", "Friday", "Saturday", "Sunday"
-            ].index(day),
+            "DayOfWeek": days.index(day),
             "Month": month
         }])
 
@@ -77,4 +90,4 @@ if st.button("Predict Charging Demand"):
         st.metric("Predicted Demand", f"{prediction:.2f}")
 
     except Exception as e:
-        st.error(str(e))
+        st.error(f"Prediction Error: {e}")
