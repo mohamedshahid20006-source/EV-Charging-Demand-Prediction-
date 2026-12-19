@@ -32,3 +32,31 @@ Visual Studio Code (VS Code)
 Project Type
 
 Machine Learning Web Application
+
+Project Features
+
+- EV Charging Demand Prediction
+- Charging Pattern Analysis
+- Peak Demand Identification
+- Machine Learning Prediction
+- Interactive Streamlit Web Application
+- SHAP and LIME Model Explainability
+
+Model Evaluation
+
+- MAE: 3.2877
+- MSE: 35.2961
+- RMSE: 5.9411
+- R² Score: 0.8081
+
+How to Run the Project
+
+1. Install Python 3.12.
+
+2. Install the required libraries:
+   
+   "pip install -r requirements.txt"
+
+3. Run the application:
+   
+   "streamlit run app.py"
